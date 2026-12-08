@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const User = require('../../models/User');
+const { signToken } = require('../../utils/auth.js');
 
 // POST /api/users/register - Create a new user
 router.post('/register', async(req, res) => {

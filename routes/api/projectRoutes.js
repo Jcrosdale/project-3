@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const Project = require('../../models/Project');
-const authMiddleware = require('../../utils/auth.js');
+const { authMiddleware } = require('../../utils/auth.js');
 
 // Apply authMiddleware to all routes in this file
 router.use(authMiddleware);
