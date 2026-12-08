@@ -8,9 +8,25 @@ router.post('/register', async(req, res) => {
         const user = await User.create(req.body);
         const token = signToken(user);
 
-        res.status(201).json({ token, user });
+        res.status(201).json({ 
+            token, 
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email
+            } 
+        });
     } catch (err) {
-        res.status(400).json(err);
+        if (err.code === 11000) {
+            return res.status(400).json({
+                message: 'An account with this email already exists.'
+            });
+        }
+
+        res.status(400).json({
+            message: 'Registration failed.',
+            err: err.message
+        });
     }
 });
 
@@ -22,23 +38,33 @@ router.post('/login', async (req, res) => {
         });
 
         if(!user) {
-            return res.status(400).json({
-                message: "Unable to find this user."
+            return res.status(401).json({
+                message: "Invalid email or password"
             });
         }
 
-        const correctPw = await user.isCorrectPassword(req.body.password);
+        const correctPassword = await user.isCorrectPassword(req.body.password);
 
-        if (!correctPw) {
-            return res.status(400).json({
-                message: 'Wrong password!'
+        if (!correctPassword) {
+            return res.status(401).json({
+                message: 'Invalid email or password'
             });
         }
         const token = signToken(user);
 
-        res.json({ token, user });
+        res.json({ 
+            token, 
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email
+            } 
+        });
         } catch (err) {
-            res.status(500).json(err);
+            res.status(500).json({
+                message: 'Login failed.',
+                err: err.message
+            });
         }
     });
 
