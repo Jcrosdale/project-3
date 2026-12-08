@@ -14,7 +14,10 @@ router.get('/', async (req, res) => {
         const projects = await Project.find({user: req.user._id });
         res.json(projects);
     } catch (err) {
-        res.status(500).json(err);
+        res.status(500).json({
+            message: 'Unable to retrieve projects.',
+            error: err.message
+        });
     }
 });
 
@@ -36,7 +39,10 @@ router.get('/:id', async (req, res) => {
 
         res.json(project);
     } catch (err) {
-        res.status(500).json(err);
+        res.status(400).json({
+            message: 'Unable to retrieve project.',
+            error: err.message
+        });
     }
 });
 
@@ -44,13 +50,18 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
     try {
         const project = await Project.create({
-            ...req.body,
+            name: req.body.name,
+            description: req.body.description,
             // The user ID needs to be added here
-            user: req.user._id,
+            user: req.user._id
         });
+            
         res.status(201).json(project);
     } catch (err) {
-        res.status(400).json(err);
+        res.status(400).json({
+            message: 'Unable to create project.',
+            error: err.message
+        });
     }
 });
 
@@ -61,24 +72,32 @@ router.put('/:id', async (req, res) => {
         const project = await Project.findById(req.params.id);
 
         if (!project) {
-            return res.status(404).json({ message: 'No project found with this id!' });
+            return res.status(404).json({ 
+                message: 'No project found with this id!' 
+            });
         }
 
         if (!project.user.toString() !== req.user._id.toString()) {
             return res.status(403).json({
-                message: "User is not authorized to change this project."
+                message: "User is not authorized to update this project."
             });
         }
         const updatedProject = await Project.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            {
+                name: req.body.name,
+                description: req.body.description
+            },
             { new: true, runValidators: true }
         );
 
         res.json(updatedProject);
 
     } catch (err) {
-        res.status(500).json(err);
+        res.status(400).json({
+            message: 'Unable to update project.',
+            error: err.message
+        });
     }
 });
 
@@ -89,7 +108,7 @@ router.delete('/:id', async (req, res) => {
         const project = await Project.findById(req.params.id);
 
         if (!project) {
-            return res.status(404).json({ message: 'No project found with this id!' });
+            return res.status(404).json({ message: 'No project found!' });
         }
 
         if (project.user.toString() !== req.user._id.toString()) {
@@ -98,10 +117,13 @@ router.delete('/:id', async (req, res) => {
 
         await Project.findByIdAndDelete(req.params.id)
 
-        res.json({ message: 'Project deleted!' });
+        res.json({ message: 'Project deleted successfully!' });
         
     } catch (err) {
-        res.status(500).json(err);
+        res.status(400).json({
+            message: 'Unable to delete project.',
+            error: err.message
+        });
     }
 });
 
